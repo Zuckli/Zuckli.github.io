@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="416" viewBox="0 0 800 416" role="img" aria-label="Agent VFS 三层空间漏斗：会话演草纸层、个人私有工作层与团队共享正式层，按半衰期、可见性与晋升闸门切分">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1f2328; }
+    .title { font-size: 19px; font-weight: 700; }
+    .sub { font-size: 12.5px; fill: #6b6b6b; }
+    .h { font-size: 10.5px; font-weight: 600; fill: #6b6b6b; letter-spacing: .08em; }
+    .name { font-size: 14px; font-weight: 700; }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 600; }
+    .cell { font-size: 11.5px; fill: #3d3d3d; }
+    .small { font-size: 10.8px; fill: #6b6b6b; }
+    .gate { font-size: 11px; font-weight: 600; }
+    .note { font-size: 11.4px; fill: #6b6b6b; }
+  </style>
+  <defs>
+    <marker id="arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8f8a80"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="416" fill="#fbfaf7"/>
+  <text x="28" y="36" class="title">三层空间漏斗：按文件半衰期与可见性切分工作区</text>
+  <text x="28" y="58" class="sub">把「过程演草纸」「个人草稿」与「正式共享资产」放在同一目录里，结果一定是界面刷屏和误写失控。</text>
+
+  <!-- 表头 -->
+  <text x="42" y="92" class="h">空间层</text>
+  <text x="206" y="92" class="h">隔离边界与归属</text>
+  <text x="400" y="92" class="h">默认可见性</text>
+  <text x="590" y="92" class="h">进入与晋升规则</text>
+  <line x1="28" y1="102" x2="772" y2="102" stroke="#e5e1d8"/>
+
+  <!-- 第一层：.session/ 演草纸 -->
+  <g>
+    <rect x="28" y="112" width="744" height="72" rx="9" fill="#ffffff" stroke="#eadcc7"/>
+    <rect x="28" y="124" width="4" height="48" rx="2" fill="#d9772f"/>
+    <text x="44" y="141" class="mono">.session/</text>
+    <text x="44" y="161" class="small">会话演草纸层（临时）</text>
+
+    <text x="206" y="140" class="cell">按 (空间, 根会话) 隔离</text>
+    <text x="206" y="160" class="small">主 Agent 与子 Agent 天然共享</text>
+
+    <text x="400" y="140" class="cell">对根目录列举默认隐藏</text>
+    <text x="400" y="160" class="small">永不进入前端文件树与变更卡片</text>
+
+    <text x="590" y="140" class="cell">大工具结果、沙箱诊断产物</text>
+    <text x="590" y="160" class="small">配额限流 · 会话关闭加速回收</text>
+  </g>
+
+  <!-- 过渡箭头 1 -->
+  <line x1="115" y1="184" x2="115" y2="208" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr-down)"/>
+  <text x="130" y="201" class="gate" fill="#2f8a5b">常规 Write / Edit 落盘，或经显式晋升沉淀为个人草稿</text>
+
+  <!-- 第二层：个人私有工作层 -->
+  <g>
+    <rect x="28" y="210" width="744" height="72" rx="9" fill="#ffffff" stroke="#d6eadf"/>
+    <rect x="28" y="222" width="4" height="48" rx="2" fill="#2f8a5b"/>
+    <text x="44" y="239" class="name">「我的」私有层</text>
+    <text x="44" y="259" class="small">Overlay 上层（可写）</text>
+
+    <text x="206" y="238" class="cell">按 (空间, 用户, 任务域) 隔离</text>
+    <text x="206" y="258" class="small">物理哈希分桶，他人不可见</text>
+
+    <text x="400" y="238" class="cell">仅本人可见，遮蔽同名共享</text>
+    <text x="400" y="258" class="small">跨任务域凭单文件 Grant 只读</text>
+
+    <text x="590" y="238" class="cell">Agent 默认写入落点</text>
+    <text x="590" y="258" class="small">强制 ETag CAS，保护探索期草稿</text>
+  </g>
+
+  <!-- 过渡箭头 2 -->
+  <line x1="115" y1="282" x2="115" y2="306" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr-down)"/>
+  <text x="130" y="299" class="gate" fill="#2f6feb">禁止常规覆盖 · 必须经显式 Promote / 人工采纳带版本校验发布</text>
+
+  <!-- 第三层：团队共享正式层 -->
+  <g>
+    <rect x="28" y="308" width="744" height="72" rx="9" fill="#ffffff" stroke="#d4e2fa"/>
+    <rect x="28" y="320" width="4" height="48" rx="2" fill="#2f6feb"/>
+    <text x="44" y="337" class="name">「共享」正式层</text>
+    <text x="44" y="357" class="small">Overlay 下层（受保护）</text>
+
+    <text x="206" y="336" class="cell">空间级共享 + 正式版本链</text>
+    <text x="206" y="356" class="small">单一事实源，告别多端扫盘对账</text>
+
+    <text x="400" y="336" class="cell">全部授权成员与 Agent 可读</text>
+    <text x="400" y="356" class="small">同名时允许被个人私有版本遮蔽</text>
+
+    <text x="590" y="336" class="cell">显式晋升闸门 + 审计留痕</text>
+    <text x="590" y="356" class="small">杜绝模型随手或被诱导代发文件</text>
+  </g>
+
+  <text x="28" y="403" class="note">越靠上越临时、越自由；越靠下越持久、门禁越严。Agent 在上层放手试错，正式资产靠闸门守住。</text>
+</svg>

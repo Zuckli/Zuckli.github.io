@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="476" viewBox="0 0 800 476" role="img" aria-label="代码沙箱与 VFS 桥接的两阶段生产演进：从租约代数视图投影与双通道 CAS 回写，到热沙箱加显式 inputs 和 outputs 按需传输">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1f2328; }
+    .title { font-size: 19px; font-weight: 700; }
+    .sub { font-size: 12.5px; fill: #6b6b6b; }
+    .stage { font-size: 13.5px; font-weight: 700; }
+    .pill-h { font-size: 11.8px; font-weight: 700; }
+    .body { font-size: 11.3px; fill: #3d3d3d; }
+    .small { font-size: 10.8px; fill: #6b6b6b; }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; fill: #1f2328; }
+    .note { font-size: 11.4px; fill: #6b6b6b; }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8f8a80"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2f6feb"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="476" fill="#fbfaf7"/>
+  <text x="28" y="36" class="title">沙箱与 VFS 的两阶段演进：守住隔离，再砍掉多余传输</text>
+  <text x="28" y="58" class="sub">不变的底线是「不可信容器永不直挂正式存储」；变化的是按真实高频短命令负载持续压缩准备延迟。</text>
+
+  <!-- 阶段一：租约代数视图投影 -->
+  <g>
+    <rect x="28" y="76" width="744" height="176" rx="10" fill="#ffffff" stroke="#d4e2fa"/>
+    <rect x="28" y="88" width="4" height="152" rx="2" fill="#2f6feb"/>
+    <text x="44" y="102" class="stage" fill="#1e4fb8">阶段一 · 租约代数视图投影（解决「绝不直挂共享盘」与「安全原子回写」）</text>
+
+    <!-- 4 步卡片 -->
+    <rect x="44" y="114" width="166" height="72" rx="7" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="54" y="133" class="pill-h">1. 物化授权视图</text>
+    <text x="54" y="151" class="small">签发 viewId + 租约 TTL</text>
+    <text x="54" y="167" class="small">异常过期强制轮转代数</text>
+
+    <line x1="210" y1="150" x2="224" y2="150" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="226" y="114" width="166" height="72" rx="7" fill="#f8f8f6" stroke="#e5e1d8"/>
+    <text x="236" y="133" class="pill-h">2. 读写分离挂载</text>
+    <text x="236" y="151" class="mono">/workspace/source :ro</text>
+    <text x="236" y="167" class="mono">/workspace/work   :rw</text>
+
+    <line x1="392" y1="150" x2="406" y2="150" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="408" y="114" width="168" height="72" rx="7" fill="#fdfaf5" stroke="#eadcc7"/>
+    <text x="418" y="133" class="pill-h">3. 通道 A：.session/</text>
+    <text x="418" y="151" class="small">非 0 退出仍保留报错日志</text>
+    <text x="418" y="167" class="small">删前验哈希防误删并发稿</text>
+
+    <line x1="576" y1="150" x2="590" y2="150" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="592" y="114" width="166" height="72" rx="7" fill="#f4faf7" stroke="#d6eadf"/>
+    <text x="602" y="133" class="pill-h">4. 通道 B：正式回写</text>
+    <text x="602" y="151" class="small">拒软链/硬链与 TOCTOU</text>
+    <text x="602" y="167" class="small">全量 ETag 预检，原子提交</text>
+
+    <!-- 底部提示条 -->
+    <rect x="44" y="198" width="714" height="40" rx="6" fill="#fff8f5" stroke="#f0d5c8"/>
+    <text x="56" y="216" class="body">生产里遇到的新瓶颈：每条短命令前都全量物化视图 + 结束后双向扫描同步 .session/，在频繁试错的</text>
+    <text x="56" y="231" class="body">代码执行循环里，把原本几十毫秒的命令拖成了秒级准备开销。</text>
+  </g>
+
+  <!-- 向下演进箭头 -->
+  <line x1="400" y1="252" x2="400" y2="274" stroke="#2f6feb" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <!-- 阶段二：热沙箱 + 显式 inputs / outputs -->
+  <g>
+    <rect x="28" y="276" width="744" height="158" rx="10" fill="#ffffff" stroke="#cde5d7"/>
+    <rect x="28" y="288" width="4" height="134" rx="2" fill="#2f8a5b"/>
+    <text x="44" y="302" class="stage" fill="#1e6b43">阶段二 · 根会话热沙箱 + 显式 inputs / outputs（按需传输，正式发布继续走外部闸门）</text>
+
+    <rect x="44" y="316" width="224" height="102" rx="7" fill="#f4faf7" stroke="#d6eadf"/>
+    <text x="56" y="336" class="pill-h">按需声明 inputs（默认零传输）</text>
+    <text x="56" y="356" class="body">• 只拉指定版本的正式件/技能/草稿</text>
+    <text x="56" y="374" class="body">• 目标存在时显式选 skip / overwrite</text>
+    <text x="56" y="392" class="body">• 已导入未变文件后续命令直接复用</text>
+    <text x="56" y="408" class="small">不再每条命令做全量物化</text>
+
+    <line x1="268" y1="367" x2="284" y2="367" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="286" y="316" width="220" height="102" rx="7" fill="#f8f8f6" stroke="#e5e1d8"/>
+    <text x="298" y="336" class="pill-h">根会话热容器就地执行</text>
+    <text x="298" y="356" class="body">• 主子 Agent 共用同一隔离 PVC</text>
+    <text x="298" y="374" class="body">• 直接跑在 /workspace/work 下</text>
+    <text x="298" y="392" class="body">• 未知超时恢复原 run，绝不重放</text>
+    <text x="298" y="408" class="small">依然零接触多租户正式存储</text>
+
+    <line x1="506" y1="367" x2="522" y2="367" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="524" y="316" width="234" height="102" rx="7" fill="#fdfaf5" stroke="#eadcc7"/>
+    <text x="536" y="336" class="pill-h">显式 outputs → 回收进 .session/</text>
+    <text x="536" y="356" class="body">• 仅取回声明文件（非 0 退出亦可）</text>
+    <text x="536" y="374" class="body">• 落盘 .session/sandbox/&lt;hash&gt;/</text>
+    <text x="536" y="392" class="body">• 容器永不直接写正式库或共享目录</text>
+    <text x="536" y="408" class="small">经 Read / Edit 后显式 Promote 发布</text>
+  </g>
+
+  <text x="28" y="458" class="note">两阶段共享同一条安全底线：容器永远是无特权孤岛，正式文件的修改权与发布权牢牢握在 VFS 宿主侧。</text>
+</svg>

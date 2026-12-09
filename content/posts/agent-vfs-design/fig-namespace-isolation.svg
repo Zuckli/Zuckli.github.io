@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="444" viewBox="0 0 800 444" role="img" aria-label="逻辑目录树与物理存储及权限隔离解耦：模型只接触逻辑路径和稳定 ID，身份主权与物理隔离留在宿主侧">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1f2328; }
+    .title { font-size: 19px; font-weight: 700; }
+    .sub { font-size: 12.5px; fill: #6b6b6b; }
+    .sec { font-size: 12.5px; font-weight: 700; fill: #1f2328; }
+    .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.4px; fill: #1f2328; }
+    .mono-b { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.4px; font-weight: 600; fill: #1f2328; }
+    .badge { font-size: 10.5px; font-weight: 600; }
+    .body { font-size: 11.3px; fill: #3d3d3d; }
+    .small { font-size: 10.8px; fill: #6b6b6b; }
+    .note { font-size: 11.4px; fill: #6b6b6b; }
+  </style>
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2f8a5b"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2f6feb"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#7b5cd6"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#d9772f"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="444" fill="#fbfaf7"/>
+  <text x="28" y="36" class="title">逻辑命名空间与物理隔离解耦：身份主权留在宿主侧</text>
+  <text x="28" y="58" class="sub">模型只传相对逻辑路径或不透明 ID；权限解析、路径脱敏与多源路由全部在服务端可信边界内完成。</text>
+
+  <!-- 左侧：模型侧看到的唯一世界 -->
+  <g>
+    <rect x="28" y="76" width="248" height="330" rx="10" fill="#ffffff" stroke="#e5e1d8"/>
+    <text x="44" y="100" class="sec">模型视角（非可信入参）</text>
+
+    <rect x="42" y="112" width="220" height="40" rx="6" fill="#f5f3ee" stroke="#e5e1d8"/>
+    <text x="52" y="128" class="small">只接受逻辑路径 / stableId + ETag</text>
+    <text x="52" y="144" class="small">禁传 userId / spaceId / 物理路径</text>
+
+    <rect x="42" y="164" width="220" height="44" rx="6" fill="#f4faf7" stroke="#d6eadf"/>
+    <text x="52" y="183" class="mono-b">proposal.md</text>
+    <rect x="178" y="171" width="76" height="18" rx="4" fill="#e1f3e8"/>
+    <text x="187" y="184" class="badge" fill="#1e6b43">私有 · 可写</text>
+    <text x="52" y="200" class="small">同名优先遮蔽下层共享件</text>
+
+    <rect x="42" y="216" width="220" height="44" rx="6" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="52" y="235" class="mono-b">handbook.md</text>
+    <rect x="178" y="223" width="76" height="18" rx="4" fill="#e3edff"/>
+    <text x="187" y="236" class="badge" fill="#1e4fb8">共享 · 只读</text>
+    <text x="52" y="252" class="small">禁止常规改写，需显式晋升</text>
+
+    <rect x="42" y="268" width="220" height="44" rx="6" fill="#f7f4fc" stroke="#e1d8f5"/>
+    <text x="52" y="287" class="mono-b">skills/ · sources/</text>
+    <rect x="178" y="275" width="76" height="18" rx="4" fill="#ece5fa"/>
+    <text x="187" y="288" class="badge" fill="#5939b0">挂载 · 只读</text>
+    <text x="52" y="304" class="small">统一参与 Glob / Grep 检索</text>
+
+    <rect x="42" y="320" width="220" height="72" rx="6" fill="#fdfaf5" stroke="#eadcc7"/>
+    <text x="52" y="340" class="mono-b">.session/notes.md</text>
+    <rect x="190" y="328" width="64" height="18" rx="4" fill="#fcecd8"/>
+    <text x="200" y="341" class="badge" fill="#a85519">默认隐藏</text>
+    <text x="52" y="360" class="small">根目录列表跳过，显式路径直达</text>
+    <text x="52" y="378" class="small">主 Agent 与子 Agent 共用</text>
+  </g>
+
+  <!-- 中间：可信边界（宿主注入） -->
+  <g>
+    <rect x="294" y="76" width="150" height="330" rx="10" fill="#ffffff" stroke="#d4e2fa" stroke-dasharray="5 3"/>
+    <text x="308" y="100" class="sec" fill="#1e4fb8">宿主可信边界</text>
+    <text x="308" y="118" class="small">注入 AccessContext</text>
+
+    <rect x="306" y="132" width="126" height="46" rx="6" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="315" y="150" class="body">身份与作用域绑定</text>
+    <text x="315" y="167" class="small">actor · scope · root</text>
+
+    <rect x="306" y="188" width="126" height="48" rx="6" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="315" y="206" class="body">Mount Table 路由</text>
+    <text x="315" y="223" class="small">最长前缀 + Overlay</text>
+
+    <rect x="306" y="246" width="126" height="50" rx="6" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="315" y="264" class="body">单文件只读 Grant</text>
+    <text x="315" y="281" class="small">跨区同 owner 授权</text>
+
+    <rect x="306" y="306" width="126" height="84" rx="6" fill="#fff8f5" stroke="#f0d5c8"/>
+    <text x="315" y="324" class="body">安全与并发门禁</text>
+    <text x="315" y="342" class="small">• 逐段 lstat 拒软链</text>
+    <text x="315" y="358" class="small">• 强制 ETag CAS</text>
+    <text x="315" y="374" class="small">• 错误剥离物理路径</text>
+  </g>
+
+  <!-- 右侧：真实物理存储与异构源 -->
+  <g>
+    <line x1="276" y1="186" x2="292" y2="186" stroke="#2f8a5b" stroke-width="1.6" marker-end="url(#arr-g)"/>
+    <line x1="276" y1="238" x2="292" y2="238" stroke="#2f6feb" stroke-width="1.6" marker-end="url(#arr-b)"/>
+    <line x1="276" y1="290" x2="292" y2="290" stroke="#7b5cd6" stroke-width="1.6" marker-end="url(#arr-p)"/>
+    <line x1="276" y1="356" x2="292" y2="356" stroke="#d9772f" stroke-width="1.6" marker-end="url(#arr-o)"/>
+
+    <line x1="444" y1="126" x2="464" y2="126" stroke="#2f8a5b" stroke-width="1.6" marker-end="url(#arr-g)"/>
+    <line x1="444" y1="210" x2="464" y2="210" stroke="#2f6feb" stroke-width="1.6" marker-end="url(#arr-b)"/>
+    <line x1="444" y1="288" x2="464" y2="288" stroke="#7b5cd6" stroke-width="1.6" marker-end="url(#arr-p)"/>
+    <line x1="444" y1="366" x2="464" y2="366" stroke="#d9772f" stroke-width="1.6" marker-end="url(#arr-o)"/>
+
+    <rect x="468" y="76" width="304" height="78" rx="9" fill="#ffffff" stroke="#d6eadf"/>
+    <rect x="468" y="86" width="4" height="58" rx="2" fill="#2f8a5b"/>
+    <text x="482" y="101" class="mono-b">private/&lt;HMAC(ws:actor)&gt;/&lt;scope&gt;/</text>
+    <text x="482" y="121" class="body">磁盘路径不出现明文用户 ID，杜绝路径穿越</text>
+    <text x="482" y="139" class="small">宿主元数据独立存放在 files/ 之外</text>
+
+    <rect x="468" y="164" width="304" height="76" rx="9" fill="#ffffff" stroke="#d8e4fb"/>
+    <rect x="468" y="174" width="4" height="56" rx="2" fill="#2f6feb"/>
+    <text x="482" y="189" class="mono-b">shared/（对象存储 / 版本化正式库）</text>
+    <text x="482" y="209" class="body">单一事实源维护正整数版本与内容校验和</text>
+    <text x="482" y="227" class="small">事件按权限范围分发，不再扫盘对账</text>
+
+    <rect x="468" y="250" width="304" height="72" rx="9" fill="#ffffff" stroke="#e1d8f5"/>
+    <rect x="468" y="260" width="4" height="52" rx="2" fill="#7b5cd6"/>
+    <text x="482" y="275" class="mono-b">只读技能包 + 异构数据连接器</text>
+    <text x="482" y="295" class="body">按能力矩阵诚实声明只读、元数据或范围读</text>
+    <text x="482" y="311" class="small">按角色与版本装配，模型不直接碰物理路径</text>
+
+    <rect x="468" y="332" width="304" height="74" rx="9" fill="#ffffff" stroke="#eadcc7"/>
+    <rect x="468" y="342" width="4" height="54" rx="2" fill="#d9772f"/>
+    <text x="482" y="357" class="mono-b">scratch/&lt;HMAC(ws)&gt;/&lt;HMAC(root)&gt;/</text>
+    <text x="482" y="377" class="body">主子 Agent 共享同一根会话草稿目录</text>
+    <text x="482" y="394" class="small">配额治理 · 支持会话分支克隆与过期回收</text>
+  </g>
+
+  <text x="28" y="429" class="note">所有跨存储差异被能力矩阵与契约错误收口；哪怕模型发生提示词注入，也无法通过改参数突破宿主隔离边界。</text>
+</svg>
