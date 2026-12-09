@@ -1,12 +1,12 @@
 ---
 title: "为什么要给 Agent 设计一层 VFS：从隔离、遮蔽到沙箱投影的架构拆解"
 date: 2026-11-04T14:34:40+08:00
-lastmod: 2026-12-10T00:45:14+08:00
+lastmod: 2026-12-10T00:58:43+08:00
 draft: false
 tags: ["架构", "工作流"]
 categories: ["拆解"]
 description: "裸露宿主目录为什么撑不过多用户、主子 Agent 协作与代码沙箱场景？结合开源方案 AgentVFS，从 Mount Table、Overlay 遮蔽、HMAC 物理隔离到沙箱租约投影拆解整套架构设计。"
-summary: "旧版文章只停留在概念演示。把整套思路做成开源项目 AgentVFS 后，真正棘手的边界才浮出水面：目录怎么遮蔽、主子会话怎么既隔离又共享、沙箱为什么绝不能直接 bind-mount，以及这套设计明确不承诺什么。"
+summary: "直接暴露宿主目录在多租户、主子协作和代码沙箱场景下撑不住。结合开源实现 AgentVFS，拆解目录遮蔽、HMAC 物理隔离、沙箱租约投影与两阶段 CAS 回写，以及这套设计明确不承诺什么。"
 comments: true
 ShowToc: true
 math: false
@@ -16,7 +16,7 @@ math: false
 
 麻烦是从「生产级 Agent Harness」开始的。一个真实回合里，Agent 往往要同时碰五种寿命与权限完全不同的文件：只读的技能包和知识库、团队共享的正式资产、当前用户的私有草稿、主 Agent 与子 Agent 共用的临时演草纸，以及需要扔进 Bash / Python / Docker 沙箱执行的中间产物。如果直接把宿主机目录暴露给工具，或者让每个工具自己接一套存储 SDK，系统很快会在隔离、并发、误写和沙箱安全上一起裂开。
 
-这篇文章旧版只用几十行 Python 做了概念验证，离真实工程太远。后来我把这套设计抽出来做成了一个独立的开源 TypeScript 方案 [**AgentVFS**](https://github.com/Zuckli/agentvfs)（v0.1.0，MIT 协议），重写这篇记录，想讲清楚一个更具体的问题：**当 AI Agent 需要同时跨越多个目录来源、多用户/多会话边界和不可信代码沙箱时，一层应用级 VFS 应该怎么划分职责、守住哪些安全不变量，又在哪里停手。**
+核心问题很具体：**当 AI Agent 需要同时跨越多个目录来源、多用户/多会话边界和不可信代码沙箱时，一层应用级 VFS 应该怎么划分职责、守住哪些安全不变量，又在哪里停手？** 下面的拆解结合了我开源的 TypeScript 实现 [**AgentVFS**](https://github.com/Zuckli/agentvfs)（v0.1.0，MIT 协议），把关键契约、实测边界和工程取舍一层层摊开。
 
 ## 五个结构性断层：裸露宿主目录为什么撑不过生产环境
 
@@ -186,7 +186,7 @@ export interface AccessContext {
 
 ## 工具、能力矩阵与 MCP：把异构后端和错误自愈收进同一层
 
-**先用 `ProviderCapabilities` 承认后端差异。** 旧版文章里有一句我认为仍然成立的判断：统一接口不能假装所有后端能力一样。对象存储查元数据不该把整份大文件拉下来，HTTP 知识库本来就只读，内存字典也不需要假装支持原生分布式锁。
+**先用 `ProviderCapabilities` 承认后端差异。** 统一接口不等于假装所有后端能力一样。对象存储查元数据不该把整份大文件拉下来，HTTP 知识库本来就只读，内存字典也不需要假装支持原生分布式锁。
 
 `@agentvfs/core` 把 `VfsProvider` SPI 做成 3 个必填方法（`stat`、`list`、`read`）加 4 个可选方法（`readPrefix`、`write`、`delete`、`resolveById`），再配一张 9 项显式能力矩阵 `ProviderCapabilities`（`read`、`write`、`delete`、`list`、`metadataOnly`、`byteRange`、`cas`、`binary`、`directories`）。后端如实声明自己支持什么，内核和工具层就能在执行前拦住越界调用，不会把奇怪的运行时报错甩给模型。
 
