@@ -1,7 +1,7 @@
 {{- /* 首页简介：头像与文字用两列网格，社交链接收在文字列里，保持同一左基准线 */ -}}
 {{- with site.Params.homeInfoParams }}
 <article class="first-entry home-info">
-  {{- $avatar := .avatar | default "images/avatar.svg" }}
+  {{- $avatar := .avatar | default "images/avatar.jpg" }}
   <img class="home-avatar" src="{{ $avatar | relURL }}" alt="" width="72" height="72"
     loading="eager" decoding="async">
   <div class="home-body">

@@ -40,7 +40,7 @@ layouts/
  404.html
 assets/css/extended/01-custom.css   # 设计变量、基础排版、列表、代码块
 assets/css/extended/02-editorial.css # 首页结构、目录栏、文末、阅读工具、打印
-static/images/avatar.svg  static/favicon.svg
+static/images/avatar.jpg  static/favicon.svg
 hugo.toml  wrangler.jsonc  package.json
 ```
 

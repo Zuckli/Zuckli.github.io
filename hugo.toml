@@ -64,7 +64,7 @@ ignoreFiles = ["content/_templates/.*"]
   [params.homeInfoParams]
     Title = "你好，我是李翔"
     eyebrow = "李翔 · 工程笔记"
-    avatar = "images/avatar.svg"
+    avatar = "images/avatar.jpg"
     Content = """
 这里放工程笔记、架构拆解和读书随手记。多数文章来自真实踩过的坑，写完就发，不做完美主义。
 

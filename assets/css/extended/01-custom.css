@@ -185,6 +185,8 @@ h6 {
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--code-bg);
+  object-fit: cover;
+  object-position: center top;
 }
 
 .home-body {
