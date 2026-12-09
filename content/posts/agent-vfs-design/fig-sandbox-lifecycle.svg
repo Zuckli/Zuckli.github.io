@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="482" viewBox="0 0 800 482" role="img" aria-label="agentvfs-sandbox.v1 五步租约投影闭环：prepareView、沙箱执行、diffView、双通道 commitView 与 release/gc">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1f2328; }
+    .title { font-size: 19px; font-weight: 700; }
+    .sub { font-size: 12.5px; fill: #6b6b6b; }
+    .step-num { font-size: 11px; font-weight: 700; }
+    .step-title { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; }
+    .card-h { font-size: 13px; font-weight: 700; }
+    .sub-h { font-size: 12px; font-weight: 600; }
+    .body { font-size: 11.4px; fill: #3d3d3d; }
+    .small { font-size: 10.8px; fill: #6b6b6b; }
+    .mono-sm { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10.8px; fill: #1f2328; }
+    .note { font-size: 11.4px; fill: #6b6b6b; }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8f8a80"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="482" fill="#fbfaf7"/>
+  <text x="28" y="36" class="title">沙箱视图投影：用租约与两阶段 CAS 替代宿主直挂</text>
+  <text x="28" y="58" class="sub">把不可信代码关在可抛弃的物化副本里，失败留存排查草稿，成功全量预检后再原子回写。</text>
+
+  <!-- 顶部五步主链 -->
+  <g>
+    <!-- Step 1 -->
+    <rect x="28" y="78" width="136" height="78" rx="8" fill="#ffffff" stroke="#c8daf9"/>
+    <rect x="28" y="78" width="136" height="4" rx="2" fill="#2f6feb"/>
+    <text x="38" y="98" class="step-num" fill="#2f6feb">STEP 1</text>
+    <text x="38" y="114" class="step-title">prepareView</text>
+    <text x="38" y="132" class="small">锁 viewId · 物化副本</text>
+    <text x="38" y="147" class="small">记 SHA-256 基线清单</text>
+
+    <line x1="164" y1="117" x2="178" y2="117" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Step 2 -->
+    <rect x="180" y="78" width="136" height="78" rx="8" fill="#ffffff" stroke="#e5e1d8"/>
+    <rect x="180" y="78" width="136" height="4" rx="2" fill="#6b6b6b"/>
+    <text x="190" y="98" class="step-num" fill="#6b6b6b">STEP 2</text>
+    <text x="190" y="114" class="step-title">沙箱内执行</text>
+    <text x="190" y="132" class="small">sourceDir :ro (0o400)</text>
+    <text x="190" y="147" class="small">workDir :rw (0o600)</text>
+
+    <line x1="316" y1="117" x2="330" y2="117" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Step 3 -->
+    <rect x="332" y="78" width="136" height="78" rx="8" fill="#ffffff" stroke="#ddd2f5"/>
+    <rect x="332" y="78" width="136" height="4" rx="2" fill="#7b5cd6"/>
+    <text x="342" y="98" class="step-num" fill="#7b5cd6">STEP 3</text>
+    <text x="342" y="114" class="step-title">diffView</text>
+    <text x="342" y="132" class="small">lstat 扫工作目录</text>
+    <text x="342" y="147" class="small">拆 formal / scratch</text>
+
+    <line x1="468" y1="117" x2="482" y2="117" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Step 4 -->
+    <rect x="484" y="78" width="144" height="78" rx="8" fill="#ffffff" stroke="#ebd3b5"/>
+    <rect x="484" y="78" width="144" height="4" rx="2" fill="#d9772f"/>
+    <text x="494" y="98" class="step-num" fill="#d9772f">STEP 4</text>
+    <text x="494" y="114" class="step-title">commitView</text>
+    <text x="494" y="132" class="small">实时重检 ACL 与租约</text>
+    <text x="494" y="147" class="small">双通道差异化写回</text>
+
+    <line x1="628" y1="117" x2="642" y2="117" stroke="#8f8a80" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Step 5 -->
+    <rect x="644" y="78" width="128" height="78" rx="8" fill="#ffffff" stroke="#cde5d7"/>
+    <rect x="644" y="78" width="128" height="4" rx="2" fill="#2f8a5b"/>
+    <text x="654" y="98" class="step-num" fill="#2f8a5b">STEP 5</text>
+    <text x="654" y="114" class="step-title">release / gc</text>
+    <text x="654" y="132" class="small">清内容保留 inode</text>
+    <text x="654" y="147" class="small">回收过期与孤儿目录</text>
+  </g>
+
+  <!-- 左下：commitView 双通道详解 -->
+  <g>
+    <rect x="28" y="174" width="454" height="262" rx="10" fill="#ffffff" stroke="#e5e1d8"/>
+    <text x="44" y="198" class="card-h">commitView 双通道回写：排查信息不丢，正式资产不脏</text>
+
+    <!-- 通道 A -->
+    <rect x="44" y="210" width="422" height="92" rx="8" fill="#fdfaf5" stroke="#eadcc7"/>
+    <rect x="44" y="220" width="3" height="72" rx="1.5" fill="#d9772f"/>
+    <text x="58" y="230" class="sub-h" fill="#a85519">通道 A · .session/ 草稿增量同步（retainOnFailure 默认开启）</text>
+    <text x="58" y="250" class="body">• 命令非 0 退出仍回写报错日志与中间产物，供下一轮 Agent 诊断</text>
+    <text x="58" y="270" class="body">• 删除受基线 SHA-256 保护：若并发任务改写过，记入跳过不误删</text>
+    <text x="58" y="290" class="body">• 超配额草稿记录 skippedQuota 并跳过，不中断其余草稿保存</text>
+
+    <!-- 通道 B -->
+    <rect x="44" y="312" width="422" height="112" rx="8" fill="#f6f9ff" stroke="#d4e2fa"/>
+    <rect x="44" y="322" width="3" height="92" rx="1.5" fill="#2f6feb"/>
+    <text x="58" y="332" class="sub-h" fill="#1e4fb8">通道 B · 正式文件两阶段 All-or-Nothing 原子校验回写</text>
+    <text x="58" y="352" class="body">• exitCode ≠ 0 直接拒写；paths 混入 .session/ 抛 VFS_INVALID_PATH</text>
+    <text x="58" y="372" class="body">• 阶段 1 预检并冻结：O_NOFOLLOW 拒软链、nlink=1 拒硬链、</text>
+    <text x="68" y="390" class="body">读前后 size/mtimeMs 防 TOCTOU、实时 ETag 对比防并发覆盖</text>
+    <text x="58" y="410" class="body">• 阶段 2 落盘：阶段 1 任一校验失败即整批中止，零字节污染</text>
+  </g>
+
+  <!-- 右下：租约与 generation 防护 -->
+  <g>
+    <rect x="498" y="174" width="274" height="262" rx="10" fill="#ffffff" stroke="#e5e1d8"/>
+    <text x="514" y="198" class="card-h">租约锁与 generation 隔离</text>
+
+    <rect x="514" y="210" width="242" height="66" rx="8" fill="#f4f8ff" stroke="#d8e4fb"/>
+    <text x="526" y="230" class="sub-h" fill="#1e4fb8">1. 活跃租约互斥</text>
+    <text x="526" y="248" class="body">同 viewId 已持有未过期租约时</text>
+    <text x="526" y="264" class="body">立即抛 VFS_VIEW_BUSY 阻断踩踏</text>
+
+    <rect x="514" y="286" width="242" height="66" rx="8" fill="#f4faf7" stroke="#d6eadf"/>
+    <text x="526" y="306" class="sub-h" fill="#1e6b43">2. 干净释放 → 热复用 inode</text>
+    <text x="526" y="324" class="body">保留原 generation 目录清空内容</text>
+    <text x="526" y="340" class="body">适配 K8s Warm Pod 预挂载子路径</text>
+
+    <rect x="514" y="362" width="242" height="62" rx="8" fill="#fff6f6" stroke="#f3d0cf"/>
+    <text x="526" y="382" class="sub-h" fill="#a82a25">3. 异常过期 → 强制轮转 UUID</text>
+    <text x="526" y="400" class="body">切至新 generation 目录，彻底隔离</text>
+    <text x="526" y="416" class="body">崩溃或超时旧容器的迟到写入</text>
+  </g>
+
+  <text x="28" y="462" class="note">注：@agentvfs/sandbox 提供隔离视图与 CAS 校验回写；进程与内核级沙箱隔离仍须由 Docker / microVM / K8s 容器承担。</text>
+</svg>
