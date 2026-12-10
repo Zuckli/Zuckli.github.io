@@ -1,6 +1,6 @@
 ---
 title: "ChatGPT Intelligent UI 底层机制调研：模型如何流式输出富文本与原生交互界面"
-date: 2026-11-26T15:45:00+08:00
+date: 2026-11-18T15:45:00+08:00
 draft: false
 tags: ["ChatGPT", "GPT-6", "Intelligent UI", "Generative UI", "DIL", "前端沙箱"]
 categories: ["AI 工程", "前端架构"]

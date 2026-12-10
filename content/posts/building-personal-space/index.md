@@ -1,6 +1,6 @@
 ---
 title: "从空目录到 24 秒上线：一个个人空间的完整搭建复盘"
-date: 2026-11-03T18:20:00+08:00
+date: 2026-07-09T18:20:00+08:00
 draft: false
 tags: ["静态站点", "hugo", "cloudflare", "复盘"]
 categories: ["博客"]

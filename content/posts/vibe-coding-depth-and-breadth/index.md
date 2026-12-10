@@ -1,6 +1,6 @@
 ---
 title: "Vibe Coding 时代，如何权衡技术栈的深度与广度"
-date: 2026-11-25T22:28:57+08:00
+date: 2026-10-29T22:28:00+08:00
 draft: false
 tags: ["架构", "工作流"]
 categories: []

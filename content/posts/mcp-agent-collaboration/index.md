@@ -1,6 +1,6 @@
 ---
 title: "MCP 正在变成 Agent 协作协议：Skills、Tasks、Elicitation 与文件传输"
-date: 2026-11-28T01:44:15+08:00
+date: 2026-12-05T01:44:00+08:00
 draft: false
 tags: ["架构", "工作流", "阅读"]
 categories: ["拆解"]

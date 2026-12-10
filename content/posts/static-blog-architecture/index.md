@@ -1,6 +1,6 @@
 ---
 title: "拆一个博客：peanut996.com 给的三个启发"
-date: 2026-10-28T21:30:00+08:00
+date: 2026-06-18T21:30:00+08:00
 draft: false
 tags: ["架构", "静态站点", "hugo"]
 categories: ["拆解"]
